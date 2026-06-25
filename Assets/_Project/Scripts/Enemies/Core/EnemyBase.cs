@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using Peacock.Combat;
 using Peacock.TimeSystem;
-using Peacock.Enemies.StateMachine;
+using Peacock.Enemies.AI;
 
 namespace Peacock.Enemies
 {

@@ -1,4 +1,4 @@
-namespace Peacock.Enemies.StateMachine
+namespace Peacock.Enemies.AI
 {
     /// <summary>
     /// Interface for all enemy AI states.

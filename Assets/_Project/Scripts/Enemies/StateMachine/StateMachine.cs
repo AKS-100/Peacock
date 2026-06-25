@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Peacock.Enemies.StateMachine
+namespace Peacock.Enemies.AI
 {
     /// <summary>
     /// Lightweight, reusable state machine. Not a MonoBehaviour.
