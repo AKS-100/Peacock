@@ -57,8 +57,8 @@ namespace Peacock.Player
         public bool    IsGrounded    { get; private set; }
         public bool    IsDashing     { get; private set; }
         public bool    IsFacingRight { get; private set; } = true;
-        public Vector2 Velocity      => _rb.velocity;
-        public bool    IsMoving      => Mathf.Abs(_rb.velocity.x) > 0.1f;
+        public Vector2 Velocity      => _rb.linearVelocity;
+        public bool    IsMoving      => Mathf.Abs(_rb.linearVelocity.x) > 0.1f;
 
         /// <summary>Set true from external systems (combat, cutscene) to lock movement.</summary>
         public bool MovementLocked { get; set; } = false;
@@ -140,16 +140,16 @@ namespace Peacock.Player
 
             if (bufferActive && canJump)
             {
-                _rb.velocity     = _rb.velocity.WithY(_jumpForce);
+                _rb.linearVelocity     = _rb.linearVelocity.WithY(_jumpForce);
                 _jumpBufferTimer = 0f;
                 _coyoteTimer     = 0f;
                 _isJumping       = true;
             }
 
             // Variable height: cut upward velocity if jump released early
-            if (_isJumping && _input.JumpReleased && _rb.velocity.y > 0f)
+            if (_isJumping && _input.JumpReleased && _rb.linearVelocity.y > 0f)
             {
-                _rb.velocity = _rb.velocity.WithY(_rb.velocity.y * 0.45f);
+                _rb.linearVelocity = _rb.linearVelocity.WithY(_rb.linearVelocity.y * 0.45f);
                 _isJumping   = false;
             }
 
@@ -161,7 +161,7 @@ namespace Peacock.Player
         private void ApplyHorizontalMovement()
         {
             float targetSpeed = _input.MoveInput.x * _moveSpeed;
-            float speedDiff   = targetSpeed - _rb.velocity.x;
+            float speedDiff   = targetSpeed - _rb.linearVelocity.x;
 
             float accelRate = Mathf.Abs(targetSpeed) > 0.01f ? _acceleration : _deceleration;
             if (!IsGrounded) accelRate *= _airControl;
@@ -175,9 +175,9 @@ namespace Peacock.Player
 
         private void ApplyGravityModifiers()
         {
-            if (_rb.velocity.y < -0.01f)
+            if (_rb.linearVelocity.y < -0.01f)
                 _rb.gravityScale = _gravityScale * _fallGravityMult;
-            else if (_rb.velocity.y > 0.01f && !_input.JumpHeld)
+            else if (_rb.linearVelocity.y > 0.01f && !_input.JumpHeld)
                 _rb.gravityScale = _gravityScale * _lowJumpGravityMult;
             else
                 _rb.gravityScale = _gravityScale;
@@ -199,11 +199,11 @@ namespace Peacock.Player
 
             float dir  = IsFacingRight ? 1f : -1f;
             _rb.gravityScale = 0f;
-            _rb.velocity     = new Vector2(dir * _dashSpeed, 0f);
+            _rb.linearVelocity     = new Vector2(dir * _dashSpeed, 0f);
 
             yield return new WaitForSeconds(_dashDuration);
 
-            _rb.velocity     = _rb.velocity.WithX(_rb.velocity.x * 0.15f);
+            _rb.linearVelocity     = _rb.linearVelocity.WithX(_rb.linearVelocity.x * 0.15f);
             _rb.gravityScale = _gravityScale;
             IsDashing        = false;
         }
@@ -230,9 +230,9 @@ namespace Peacock.Player
         public void SetPosition(Vector2 pos) => _rb.position = pos;
 
         /// <summary>Set velocity directly (used by time-rewind restore).</summary>
-        public void SetVelocity(Vector2 vel) => _rb.velocity = vel;
+        public void SetVelocity(Vector2 vel) => _rb.linearVelocity = vel;
 
-        public void ZeroVelocity() => _rb.velocity = Vector2.zero;
+        public void ZeroVelocity() => _rb.linearVelocity = Vector2.zero;
 
 #if UNITY_EDITOR
         private void OnDrawGizmosSelected()

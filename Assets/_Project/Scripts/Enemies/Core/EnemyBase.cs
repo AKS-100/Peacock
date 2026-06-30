@@ -138,7 +138,7 @@ namespace Peacock.Enemies
 
         public virtual void OnRewindStart()
         {
-            _rb.velocity = Vector2.zero;
+            _rb.linearVelocity = Vector2.zero;
             _rb.bodyType = RigidbodyType2D.Kinematic;
         }
 
@@ -150,7 +150,7 @@ namespace Peacock.Enemies
         public virtual void OnFreezeStart()
         {
             if (_stats != null && _stats.IsTimeFreezeImmune) return;
-            _rb.velocity = Vector2.zero;
+            _rb.linearVelocity = Vector2.zero;
             _rb.bodyType = RigidbodyType2D.Kinematic;
         }
 
